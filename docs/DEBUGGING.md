@@ -34,10 +34,10 @@ The demo prints useful debug information:
 Press the following keys to test features:
 
 1. **World Manipulation**
-   - `1-4`: Select block type (Grass/Stone/Water/Torch)
+   - `1-5`: Select block type (Grass/Stone/Water/Wood/Soil)
    - `LMB`: Place selected block
    - `RMB`: Remove block at cursor
-   - `Space`: Cycle interaction modes (SELECT/PLACE/REMOVE/QUERY)
+   - `Space`: Cycle interaction modes (SELECT/PLACE/REMOVE)
 
 2. **Camera Controls**
    - `Arrow Keys`: Pan camera
@@ -47,11 +47,12 @@ Press the following keys to test features:
 
 3. **System Testing**
    - `F`: Reveal fog of war around cursor
-   - Click blocks in QUERY mode: Print block attributes
+   - Query block attributes through the decoupled `WorldAPI`
 
-### Query Mode
+### Block Attribute Queries
 
-Set interaction mode to QUERY (press Space until mode shows "QUERY"), then click any block to see:
+Use `WorldAPI.get_block_attribute(position, attribute)` from gameplay, debug
+scripts, or tests to inspect block attributes independently of the demo UI:
 
 ```
 === Block Query ===
@@ -97,17 +98,16 @@ Emits Light: true/false
 
 **Test: Light Sources**
 ```
-1. Press '4' to select Torch
-2. Place torches in different locations
-3. Observe lighting on nearby blocks
-4. Remove torches and watch lighting update
+1. Use `WorldAPI.modify_block(position, "light_level", value)` or a custom
+   block type with light attributes.
+2. Observe lighting on nearby blocks.
+3. Remove or modify the light-emitting block and watch lighting update.
 ```
 
 **Expected**: 
-- Torches emit yellow-orange light
 - Light attenuates with distance
 - Blocks in darkness are darker
-- Lighting updates when torches are added/removed
+- Lighting updates when light values change
 
 ### 4. Fog of War
 
@@ -144,12 +144,11 @@ Emits Light: true/false
 
 **Test: Mode Switching**
 ```
-1. Press Space to cycle modes: SELECT → PLACE → REMOVE → QUERY
+1. Press Space to cycle modes: SELECT → PLACE → REMOVE
 2. Observe cursor highlight color changes:
    - SELECT: Yellow
    - PLACE: Green
    - REMOVE: Red
-   - QUERY: Blue
 ```
 
 **Expected**: Mode changes reflected in cursor and behavior
@@ -228,10 +227,10 @@ Create `tests/manual_tests.md` and track:
 - [ ] Test all 4 pitch levels
 - [ ] Zoom in to max
 - [ ] Zoom out to min
-- [ ] Place torch and verify lighting
-- [ ] Remove torch and verify lighting updates
+- [ ] Modify block light level and verify lighting
+- [ ] Clear block light level and verify lighting updates
 - [ ] Reveal fog of war
-- [ ] Query block in QUERY mode
+- [ ] Query block attributes through `WorldAPI.get_block_attribute()`
 - [ ] Stack blocks vertically
 - [ ] Move camera to chunk boundaries
 - [ ] Place blocks across multiple chunks

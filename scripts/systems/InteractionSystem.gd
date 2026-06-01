@@ -14,6 +14,8 @@ var status_label: Label
 
 ## Current interaction mode
 enum InteractionMode { SELECT, PLACE, REMOVE }
+const CURSOR_Z_INDEX = 4096
+
 var current_mode: InteractionMode = InteractionMode.SELECT
 
 ## Currently selected block type for placement
@@ -54,12 +56,12 @@ func _process(_delta):
 	_update_hovered_block()
 
 func _input(event):
-	# Handle mouse clicks
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
-			_handle_place_block()
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
-			_handle_remove_block()
+	# Handle declared input actions so mouse, keyboard, and controller bindings
+	# all use the same world interaction path.
+	if event.is_action_pressed("place_block"):
+		_handle_place_block()
+	elif event.is_action_pressed("remove_block"):
+		_handle_remove_block()
 
 func _unhandled_key_input(event):
 	if event.pressed and not event.echo:
@@ -94,7 +96,7 @@ func _create_highlight_sprite():
 		renderer.world_layer.add_child(highlight_sprite)
 	else:
 		add_child(highlight_sprite)
-	highlight_sprite.z_index = 10000
+	highlight_sprite.z_index = CURSOR_Z_INDEX
 	highlight_sprite.centered = true
 
 func _update_mouse_position():

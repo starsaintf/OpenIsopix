@@ -34,9 +34,7 @@ func _ready():
 func _process(_delta):
 	# Update chunk loading based on camera movement
 	if world_api and camera:
-		# Convert camera screen position to approximate world position
-		# Camera position represents screen coordinates, we need to track actual world focus
-		var cam_world_pos = Vector3(camera.position.x / 100.0, 0, camera.position.y / 100.0)
+		var cam_world_pos = camera.get_focus_world_position()
 		
 		# Only check chunk loading periodically (not every frame)
 		if cam_world_pos.distance_to(last_camera_world_pos) > 1.0:

@@ -136,8 +136,16 @@ func world_to_iso(world_pos: Vector3) -> Vector2:
 
 ## Convert screen position to world position (approximate)
 func screen_to_world(screen_pos: Vector2) -> Vector3:
-	var cam_pos = get_screen_center_position()
-	var relative_pos = (screen_pos - cam_pos)
+	var iso_pos = screen_to_iso(screen_pos)
+	return iso_to_world(iso_pos)
+
+## Convert viewport/screen coordinates into world-layer isometric coordinates
+func screen_to_iso(screen_pos: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen_pos
+
+## Convert isometric world-layer coordinates back into block world coordinates
+func iso_to_world(iso_pos: Vector2) -> Vector3:
+	var relative_pos = iso_pos
 	
 	var pitch_factor = get_pitch_angle() / 45.0
 	if pitch_factor == 0: pitch_factor = 0.001
@@ -154,6 +162,11 @@ func screen_to_world(screen_pos: Vector2) -> Vector3:
 	var actual_world_pos = _unrotate_world_pos_by_heading(rotated_result)
 	
 	return actual_world_pos
+
+## Return the block world position currently centered by the camera
+func get_focus_world_position() -> Vector3:
+	var viewport_size = get_viewport().get_visible_rect().size
+	return screen_to_world(viewport_size / 2.0)
 
 ## Rotate world position based on current heading
 func _rotate_world_pos_by_heading(pos: Vector3) -> Vector3:

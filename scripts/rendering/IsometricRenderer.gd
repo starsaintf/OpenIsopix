@@ -10,6 +10,8 @@ extends Node2D
 ## Tile size in pixels (increased for isometric diamond tiles)
 const TILE_SIZE = 64
 const HALF_TILE = TILE_SIZE / 2
+const MIN_CANVAS_Z_INDEX = -4096
+const MAX_BLOCK_Z_INDEX = 4095
 
 ## Rendering layers
 var world_layer: Node2D
@@ -18,9 +20,14 @@ var fog_layer: CanvasLayer
 ## Cache for rendered sprites
 var block_sprites: Dictionary = {}
 var textures: Dictionary = {}
+var _has_animated_blocks: bool = false
 
 func _ready():
-	pass
+	set_process(false)
+
+func _process(_delta):
+	if _has_animated_blocks:
+		render_world()
 
 func initialize():
 	_setup_layers()
@@ -51,6 +58,12 @@ func _generate_placeholder_textures():
 	textures["water"] = load("res://assets/blocks/isometric-water.svg")
 	textures["wood"] = load("res://assets/blocks/isometric-wood.svg")
 	textures["soil"] = load("res://assets/blocks/isometric-soil.svg")
+
+	if world_api:
+		for type_id in textures.keys():
+			var block_type = world_api.get_block_type(type_id)
+			if block_type:
+				block_type.texture = textures[type_id]
 	
 	print("Loaded isometric block textures: ", textures.keys())
 
@@ -73,6 +86,8 @@ func _create_colored_texture(color: Color) -> ImageTexture:
 func render_world():
 	# Clear existing sprites
 	_clear_all_sprites()
+	_has_animated_blocks = false
+	set_process(false)
 	
 	if not world_api:
 		return
@@ -106,8 +121,11 @@ func _render_block(block: BlockInstance):
 	
 	var sprite = block_sprites[key]
 	
-	# Set texture
-	var texture = textures.get(block.block_type.id)
+	# Set texture. Prefer the block type API so animated/custom block types can
+	# drive rendering without coupling gameplay code to renderer internals.
+	var texture = block.block_type.get_current_frame(Time.get_ticks_msec() / 1000.0)
+	if not texture:
+		texture = textures.get(block.block_type.id)
 	if texture:
 		sprite.texture = texture
 	else:
@@ -125,8 +143,11 @@ func _render_block(block: BlockInstance):
 	if not block.is_revealed:
 		sprite.modulate.a = 0.3
 	
-	# Z-index for proper layering
-	sprite.z_index = world_pos.x + world_pos.z + world_pos.y * 1000
+	# Keep painter ordering inside Godot's CanvasItem z-index limits.
+	sprite.z_index = clampi(world_pos.x + world_pos.z + world_pos.y * 1000, MIN_CANVAS_Z_INDEX, MAX_BLOCK_Z_INDEX)
+
+	_has_animated_blocks = _has_animated_blocks or block.block_type.animated
+	set_process(_has_animated_blocks)
 
 func _clear_all_sprites():
 	for key in block_sprites.keys():

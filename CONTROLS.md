@@ -17,7 +17,6 @@
 - **SELECT Mode** - Click blocks to query/select
 - **PLACE Mode** - Click to place selected block type
 - **REMOVE Mode** - Click to remove blocks
-- **QUERY Mode** - Click to get block information
 
 ## Mouse Actions
 - **Left Click** - Place block (when in PLACE mode) or Select/Query

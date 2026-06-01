@@ -248,7 +248,7 @@ Handles user input and world interaction.
 #### Enums
 
 ```gdscript
-enum InteractionMode { SELECT, PLACE, REMOVE, QUERY }
+enum InteractionMode { SELECT, PLACE, REMOVE }
 ```
 
 #### Methods
